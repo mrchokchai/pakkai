@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pakkai. พักใจ — พื้นที่เล็กๆ ให้ใจได้พัก</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Noto Sans Thai (ภาษาไทยคลีนๆ) + Cormorant Garamond (อังกฤษสไตล์นิตยสาร) + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=Noto+Sans+Thai:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#FAF9F6',
+                        surface: '#FFFFFF',
+                        ink: '#333333',
+                        muted: '#777777',
+                        subtle: '#999999',
+                        line: '#EAEAEA',
+                        accent: '#5C5852'
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', '"Noto Sans Thai"', 'serif'],
+                        mono: ['Inter', '"Noto Sans Thai"', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'editorial': '2px',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Editorial Styles & Soft Transitions */
+        body {
+            background-color: #FAF9F6;
+            color: #333333;
+            font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Subtle Image Zoom on Hover */
+        .img-zoom-container {
+            overflow: hidden;
+        }
+        .img-zoom-container img {
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+        }
+        .group:hover .img-zoom-container img {
+            transform: scale(1.045);
+        }
+
+        /* Smooth Fade-in Modal */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            transform: translateY(16px);
+            opacity: 0;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+        }
+        .modal-backdrop.active .modal-panel {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF9F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #DCDAD5;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #BDBAB2;
+        }
+    </style>
+</head>
+<body class="bg-paper text-ink selection:bg-[#EAE7E1] selection:text-ink">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-paper/90 backdrop-blur-md border-b border-line transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-6 sm:px-10 h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#home" class="group flex items-baseline gap-2.5">
+                <span class="font-serif text-2xl sm:text-[26px] tracking-wide font-medium text-ink">Pakkai.</span>
+                <span class="text-xs text-muted tracking-widest font-light">พักใจ</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-9 text-[13px] tracking-wide text-muted font-light">
+                <a href="#home" class="hover:text-ink transition-colors duration-300">หน้าแรก</a>
+                <a href="#events" class="hover:text-ink transition-colors duration-300">เรื่องเล่า &amp; กิจกรรม</a>
+                <a href="#board" class="hover:text-ink transition-colors duration-300">ฝากข้อความ</a>
+                <a href="#about" class="hover:text-ink transition-colors duration-300">เกี่ยวกับเรา</a>
+            </nav>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" aria-label="เปิดเมนู" class="md:hidden p-2 -mr-2 text-ink focus:outline-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-line bg-paper px-6 py-6 space-y-4 text-sm text-muted font-light">
+            <a href="#home" class="block hover:text-ink transition-colors">หน้าแรก</a>
+            <a href="#events" class="block hover:text-ink transition-colors">เรื่องเล่า &amp; กิจกรรม</a>
+            <a href="#board" class="block hover:text-ink transition-colors">ฝากข้อความ</a>
+            <a href="#about" class="block hover:text-ink transition-colors">เกี่ยวกับเรา</a>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="home" class="max-w-6xl mx-auto px-6 sm:px-10 pt-16 sm:pt-24 pb-20 sm:pb-28 border-b border-line">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-end">
+            <!-- Left Text Column -->
+            <div class="lg:col-span-6 space-y-8 reveal visible">
+                <div class="inline-flex items-center gap-3 text-[11px] tracking-[0.18em] uppercase text-muted font-mono">
+                    <span class="w-6 h-[1px] bg-muted/50"></span>
+                    <span>A Quiet Community Space</span>
+                </div>
+                
+                <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-light leading-[1.45] tracking-tight text-ink">
+                    พื้นที่เล็กๆ ให้ใจได้พัก<br>
+                    ในวันที่โลกหมุนเร็วเกินไป
+                </h1>
+                
+                <p class="text-[15px] leading-[1.9] text-muted font-light max-w-md">
+                    ไม่ต้องรีบเร่ง ไม่ต้องสมบูรณ์แบบ แวะมานั่งจิบชาอุ่นๆ อ่านหนังสือเล่มโปรด หรือแลกเปลี่ยนเรื่องราวธรรมดาๆ ในบรรยากาศที่สบายใจที่สุด
+                </p>
+
+                <div class="pt-3 flex flex-wrap items-center gap-4">
+                    <a href="#events" class="inline-flex items-center gap-2.5 px-6 py-3 bg-ink text-paper text-[13px] tracking-wider font-light rounded-editorial hover:bg-accent transition-colors duration-300">
+                        ดูกิจกรรมเดือนนี้
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"></path>
+                        </svg>
+                    </a>
+                    <a href="#board" class="inline-flex items-center px-6 py-3 border border-line bg-surface text-ink text-[13px] tracking-wider font-light rounded-editorial hover:border-ink/40 transition-colors duration-300">
+                        ฝากความรู้สึกวันนี้
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Editorial Image Column -->
+            <div class="lg:col-span-6 reveal visible" style="transition-delay: 150ms;">
+                <div class="img-zoom-container rounded-editorial bg-line/40 aspect-[4/3] w-full group">
+                    <img 
+                        src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80" 
+                        alt="มุมกาแฟและแสงแดดอุ่นยามเช้า" 
+                        class="w-full h-full object-cover"
+                        onerror="this.src='https://placehold.co/1200x900/EAE7E1/5C5852?text=Pakkai.+Morning+Light'"
+                    >
+                </div>
+                <div class="mt-3 flex justify-between items-center text-[11px] text-subtle font-mono tracking-wider">
+                    <span>Issue No. 04 — Slow Morning</span>
+                    <span>Bangkok, Thailand</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== EVENTS & STORIES SECTION (soco-st.com inspired) ==================== -->
+    <section id="events" class="max-w-6xl mx-auto px-6 sm:px-10 py-20 sm:py-28 border-b border-line">
+        <!-- Section Header + Category Filters -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+            <div class="space-y-2">
+                <span class="font-serif italic text-lg text-muted">Event &amp; Journal</span>
+                <h2 class="text-2xl sm:text-3xl font-light tracking-tight text-ink">เรื่องเล่า &amp; กิจกรรม</h2>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="flex flex-wrap items-center gap-2 text-[12px] font-light" id="filter-container">
+                <button data-filter="all" class="filter-btn active px-4 py-1.5 rounded-editorial border border-ink bg-ink text-paper transition-all duration-300">ทั้งหมด</button>
+                <button data-filter="วงคุย" class="filter-btn px-4 py-1.5 rounded-editorial border border-line bg-surface text-muted hover:border-ink/40 hover:text-ink transition-all duration-300">วงคุย</button>
+                <button data-filter="อ่านหนังสือ" class="filter-btn px-4 py-1.5 rounded-editorial border border-line bg-surface text-muted hover:border-ink/40 hover:text-ink transition-all duration-300">อ่านหนังสือ</button>
+                <button data-filter="พักผ่อน" class="filter-btn px-4 py-1.5 rounded-editorial border border-line bg-surface text-muted hover:border-ink/40 hover:text-ink transition-all duration-300">พักผ่อน</button>
+            </div>
+        </div>
+
+        <!-- Editorial Grid (Varying Aspect Ratios via JS rendering) -->
+        <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
+            <!-- Cards will be dynamically rendered here -->
+        </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE MESSAGE BOARD (มุมฝากใจ) ==================== -->
+    <section id="board" class="max-w-6xl mx-auto px-6 sm:px-10 py-20 sm:py-28 border-b border-line">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+            <!-- Left: Form to leave a note -->
+            <div class="lg:col-span-4 space-y-6 reveal">
+                <div class="space-y-2">
+                    <span class="font-serif italic text-lg text-muted">Note to Yourself</span>
+                    <h2 class="text-2xl sm:text-3xl font-light tracking-tight text-ink">มุมฝากใจ</h2>
+                </div>
+                <p class="text-[14px] leading-[1.85] text-muted font-light">
+                    วันนี้เป็นอย่างไรบ้าง? ฝากข้อความสั้นๆ ความรู้สึก หรือคำให้กำลังใจทิ้งไว้ตรงนี้ได้เสมอนะ ข้อความของคุณจะถูกเก็บไว้ในเบราว์เซอร์นี้เหมือนกระดาษโน้ตแผ่นเล็กๆ
+                </p>
+
+                <form id="note-form" class="space-y-4 pt-2">
+                    <div>
+                        <label for="note-author" class="block text-[12px] text-muted mb-1.5 font-light">ชื่อเรียก (ไม่ใส่ก็ได้)</label>
+                        <input 
+                            type="text" 
+                            id="note-author" 
+                            placeholder="เช่น คนผ่านมา, ผู้เฝ้าหน้าต่าง"
+                            maxlength="30"
+                            class="w-full px-3.5 py-2.5 bg-surface border border-line rounded-editorial text-[14px] font-light text-ink placeholder:text-subtle/70 focus:outline-none focus:border-ink/50 transition-colors"
+                        >
+                    </div>
+                    <div>
+                        <label for="note-mood" class="block text-[12px] text-muted mb-1.5 font-light">ความรู้สึกวันนี้</label>
+                        <select 
+                            id="note-mood" 
+                            class="w-full px-3.5 py-2.5 bg-surface border border-line rounded-editorial text-[14px] font-light text-ink focus:outline-none focus:border-ink/50 transition-colors"
+                        >
+                            <option value="สงบดี">สงบดี</option>
+                            <option value="เหนื่อยนิดหน่อย">เหนื่อยนิดหน่อย</option>
+                            <option value="อบอุ่นใจ">อบอุ่นใจ</option>
+                            <option value="อยากพักผ่อน">อยากพักผ่อน</option>
+                            <option value="ขอบคุณวันนี้">ขอบคุณวันนี้</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="note-text" class="block text-[12px] text-muted mb-1.5 font-light">ข้อความที่อยากฝากไว้</label>
+                        <textarea 
+                            id="note-text" 
+                            rows="4" 
+                            required
+                            maxlength="240"
+                            placeholder="เขียนอะไรสักอย่างให้ตัวเอง หรือคนที่ผ่านมาอ่าน..."
+                            class="w-full px-3.5 py-2.5 bg-surface border border-line rounded-editorial text-[14px] font-light leading-relaxed text-ink placeholder:text-subtle/70 focus:outline-none focus:border-ink/50 transition-colors resize-none"
+                        ></textarea>
+                    </div>
+                    <button 
+                        type="submit" 
+                        class="w-full py-3 bg-ink text-paper text-[13px] tracking-wider font-light rounded-editorial hover:bg-accent transition-colors duration-300"
+                    >
+                        แปะโน้ตฝากใจ
+                    </button>
+                    <p id="note-feedback" class="text-[12px] text-muted font-light text-center h-4 transition-opacity opacity-0">
+                        แปะข้อความลงบอร์ดเรียบร้อยแล้ว ขอบคุณที่แวะมานะ
+                    </p>
+                </form>
+            </div>
+
+            <!-- Right: Notes Grid -->
+            <div class="lg:col-span-8 reveal" style="transition-delay: 120ms;">
+                <div class="flex items-center justify-between mb-6 pb-3 border-b border-line">
+                    <span class="text-[12px] text-muted font-light tracking-wide">ข้อความจากผู้คนที่แวะมา (<span id="note-count">0</span>)</span>
+                    <button id="clear-notes-btn" class="text-[11px] text-subtle hover:text-ink underline underline-offset-4 transition-colors font-light">
+                        รีเซ็ตตัวอย่าง
+                    </button>
+                </div>
+
+                <div id="notes-board" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Notes will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ABOUT SECTION ==================== -->
+    <section id="about" class="max-w-6xl mx-auto px-6 sm:px-10 py-20 sm:py-28">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-center reveal">
+            <div class="md:col-span-5">
+                <div class="img-zoom-container rounded-editorial bg-line/40 aspect-[4/5] w-full group">
+                    <img 
+                        src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80" 
+                        alt="มุมหน้าต่างและแสงธรรมชาติ" 
+                        class="w-full h-full object-cover"
+                        onerror="this.src='https://placehold.co/900x1125/EAE7E1/5C5852?text=Quiet+Corner'"
+                    >
+                </div>
+            </div>
+            <div class="md:col-span-7 space-y-6">
+                <span class="font-serif italic text-lg text-muted">About Pakkai</span>
+                <h2 class="text-2xl sm:text-3xl font-light leading-snug text-ink">
+                    เราเชื่อในการพักผ่อน<br>ที่ไม่ต้องใช้ความพยายาม
+                </h2>
+                <div class="space-y-4 text-[14.5px] leading-[1.95] text-muted font-light max-w-xl">
+                    <p>
+                        <strong class="font-medium text-ink">Pakkai (พักใจ)</strong> เริ่มต้นจากความตั้งใจเล็กๆ ที่อยากสร้างมุมหนึ่งบนอินเทอร์เน็ตและในเมืองใหญ่ ให้ใครก็ได้ที่รู้สึกเหนื่อยล้าได้แวะเข้ามาหายใจลึกๆ
+                    </p>
+                    <p>
+                        ที่นี่ไม่มีคำตอบสำเร็จรูป ไม่มีบทเรียนที่ต้องเร่งจำ มีเพียงวงคุยเล็กๆ หนังสือดีๆ และความเงียบที่อบอุ่นพอจะให้คุณได้ยินเสียงของตัวเองอีกครั้ง
+                    </p>
+                </div>
+                <div class="pt-4 grid grid-cols-2 sm:grid-cols-3 gap-6 border-t border-line max-w-lg text-[13px] font-light">
+                    <div>
+                        <span class="block text-subtle text-[11px] font-mono mb-1">OPENING</span>
+                        <span class="text-ink">Wed – Sun</span>
+                    </div>
+                    <div>
+                        <span class="block text-subtle text-[11px] font-mono mb-1">HOURS</span>
+                        <span class="text-ink">10:00 – 19:00</span>
+                    </div>
+                    <div>
+                        <span class="block text-subtle text-[11px] font-mono mb-1">LOCATION</span>
+                        <span class="text-ink">Ari / Online</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-line bg-surface/50">
+        <div class="max-w-6xl mx-auto px-6 sm:px-10 py-14">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+                <div class="space-y-2">
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-serif text-xl text-ink">Pakkai.</span>
+                        <span class="text-[11px] text-muted tracking-widest font-light">พักใจ</span>
+                    </div>
+                    <p class="text-[13px] text-muted font-light">
+                        ขอให้วันนี้เป็นวันที่ใจดีกับคุณนะ
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap gap-6 text-[12px] text-muted font-light tracking-wide">
+                    <a href="#home" class="hover:text-ink transition-colors">หน้าแรก</a>
+                    <a href="#events" class="hover:text-ink transition-colors">เรื่องเล่า &amp; กิจกรรม</a>
+                    <a href="#board" class="hover:text-ink transition-colors">ฝากข้อความ</a>
+                    <a href="#about" class="hover:text-ink transition-colors">เกี่ยวกับเรา</a>
+                </div>
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-line flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-subtle font-mono">
+                <span>&copy; 2026 Pakkai Community. All rights reserved.</span>
+                <span>Made with calm &amp; simplicity.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== EVENT DETAIL MODAL ==================== -->
+    <div id="event-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-ink/40 backdrop-blur-[2px]">
+        <div class="modal-panel relative w-full max-w-2xl bg-paper border border-line rounded-editorial overflow-hidden max-h-[90vh] flex flex-col">
+            <!-- Close Button -->
+            <button id="close-modal-btn" aria-label="ปิดหน้าต่าง" class="absolute top-4 right-4 z-10 w-9 h-9 flex items-center justify-center bg-paper/90 border border-line rounded-editorial text-ink hover:bg-ink hover:text-paper transition-colors duration-300">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+
+            <!-- Modal Scrollable Content -->
+            <div class="overflow-y-auto">
+                <div class="aspect-[16/10] w-full bg-line/40 overflow-hidden">
+                    <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
+                </div>
+                
+                <div class="p-6 sm:p-10 space-y-5">
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono tracking-wider">
+                        <span id="modal-category" class="px-2.5 py-0.5 border border-line bg-surface text-ink rounded-editorial"></span>
+                        <span id="modal-date" class="text-muted"></span>
+                        <span class="text-line">|</span>
+                        <span id="modal-status" class="text-muted"></span>
+                    </div>
+
+                    <h3 id="modal-title" class="text-xl sm:text-2xl font-light text-ink leading-snug"></h3>
+                    
+                    <p id="modal-desc" class="text-[14.5px] leading-[1.9] text-muted font-light whitespace-pre-line"></p>
+
+                    <div class="pt-5 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px] font-light">
+                        <div>
+                            <span class="block text-[11px] font-mono text-subtle mb-0.5">TIME</span>
+                            <span id="modal-time" class="text-ink"></span>
+                        </div>
+                        <div>
+                            <span class="block text-[11px] font-mono text-subtle mb-0.5">PLACE</span>
+                            <span id="modal-place" class="text-ink"></span>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <button id="modal-close-bottom" class="w-full sm:w-auto px-6 py-2.5 bg-ink text-paper text-[13px] font-light rounded-editorial hover:bg-accent transition-colors duration-300">
+                            รับทราบ / ปิดหน้าต่าง
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // 1. Event Data (Mock Editorial Articles & Events inspired by soco-st.com)
+        const eventsData = [
+            {
+                id: 1,
+                title: "จิบชาอุ่นๆ และวงคุยยามบ่าย: เรื่องที่อยากวางลงก่อนสิ้นปี",
+                category: "วงคุย",
+                date: "2026.12.27",
+                status: "เปิดรับสมัคร (ว่าง 4 ที่)",
+                time: "14:00 – 16:30 น.",
+                place: "Pakkai Room, อารีย์ ซอย 4",
+                image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&q=80",
+                aspect: "aspect-[4/3]",
+                excerpt: "ชวนมานั่งล้อมวงจิบชาอูหลงอุ่นๆ แลกเปลี่ยนเรื่องราวที่หนักใจตลอดปี เพื่อค่อยๆ วางมันลงอย่างอ่อนโยน",
+                description: "ชวนมานั่งล้อมวงจิบชาอูหลงอุ่นๆ ในห้องรับแสงธรรมชาติยามบ่าย เราจะใช้เวลาประมาณสองชั่วโมงในการรับฟังและแบ่งปันเรื่องราวที่อยากวางลงก่อนเริ่มต้นปีใหม่\n\nไม่มีการตัดสิน ไม่มีการให้คำแนะนำที่ไม่ได้ร้องขอ มีเพียงพื้นที่ปลอดภัยและขนมโฮมเมดเล็กๆ ไว้คอยต้อนรับทุกคนครับ"
+            },
+            {
+                id: 2,
+                title: "Silent Reading Club: 2 ชั่วโมงแห่งความเงียบและหนังสือเล่มโปรด",
+                category: "อ่านหนังสือ",
+                date: "2026.12.29",
+                status: "เปิดรับสมัคร",
+                time: "13:00 – 15:30 น.",
+                place: "ห้องสมุดริมหน้าต่าง ชั้น 2",
+                image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80",
+                aspect: "aspect-[4/5]",
+                excerpt: "พกหนังสือที่คุณยังอ่านค้างไว้มานั่งอ่านเงียบๆ ด้วยกัน แค่มีคนนั่งเป็นเพื่อนก็ช่วยให้มีสมาธิมากขึ้น",
+                description: "สำหรับคนที่อยากอ่านหนังสือให้จบสักเล่มแต่ที่บ้านมีเรื่องให้วอกแวกเกินไป กิจกรรมนี้จะแบ่งเป็นช่วงอ่านเงียบ 90 นาที และช่วงพูดคุยแลกเปลี่ยนเบาๆ 30 นาที (หรือจะแค่นั่งยิ้มแล้วกลับบ้านก็ยินดีเช่นกัน)\n\nมีบริการกาแฟดริปและชาร้อนให้ตลอดช่วงบ่าย"
+            },
+            {
+                id: 3,
+                title: "สมุดบันทึกยามเช้า: เขียนเพื่อจัดระเบียบความคิดที่ฟุ้งซ่าน",
+                category: "พักผ่อน",
+                date: "2027.01.03",
+                status: "เร็วๆ นี้",
+                time: "10:00 – 12:00 น.",
+                place: "Online (Zoom Room)",
+                image: "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=900&q=80",
+                aspect: "aspect-[4/3]",
+                excerpt: "ฝึกเขียน Morning Pages แบบสบายๆ ไม่ต้องเขียนสวย ขอแค่ได้เทความคิดในหัวลงบนกระดาษ",
+                description: "เริ่มต้นปีใหม่ด้วยการกลับมาดูแลใจตัวเองผ่านปลายปากกา เราจะส่งชุดคำถามชวนคิดเบาๆ ให้ในห้อง และให้เวลาทุกคนได้เขียนบันทึกของตัวเองในความเงียบพร้อมเสียงฝนเบาๆ เป็นฉากหลัง\n\nเตรียมสมุดเล่มโปรด ปากกาที่เขียนลื่น และเครื่องดื่มที่คุณชอบมาร่วมกันได้เลย"
+            },
+            {
+                id: 4,
+                title: "เดินเล่นชมต้นไม้และรับแสงแดดอ่อนๆ รอบสวน",
+                category: "พักผ่อน",
+                date: "2027.01.10",
+                status: "เปิดรับสมัคร",
+                time: "07:30 – 09:00 น.",
+                place: "นัดพบประตูฝั่งตะวันออก สวนรถไฟ",
+                image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80",
+                aspect: "aspect-[4/5]",
+                excerpt: "พักสายตาจากหน้าจอ แล้วออกมาเดินช้าๆ สังเกตใบไม้ แสงแดด และลมหายใจของตัวเอง",
+                description: "กิจกรรมง่ายๆ ที่ไม่ต้องเตรียมอะไรเลย นอกจากรองเท้าที่ใส่สบาย เราจะเดินช้าๆ รอบสวน ฟังเสียงนก แวะนั่งพักดื่มกาแฟใต้ร่มไม้ และแยกย้ายกันไปใช้ชีวิตต่อด้วยใจที่เบาขึ้น"
+            },
+            {
+                id: 5,
+                title: "วงคุยคนทำงาน: วันไหนที่รู้สึกหมดไฟ เราดูแลตัวเองกันอย่างไร",
+                category: "วงคุย",
+                date: "2027.01.16",
+                status: "เต็มแล้ว",
+                time: "18:30 – 20:30 น.",
+                place: "Online (Zoom Room)",
+                image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80",
+                aspect: "aspect-[4/3]",
+                excerpt: "พื้นที่ปลอดภัยสำหรับคนทำงานที่แอบเหนื่อย แวะมาแชร์วิธีฮีลใจเล็กๆ ในชีวิตประจำวันกัน",
+                description: "ในวันที่พลังงานเหลือเพียงไม่กี่เปอร์เซ็นต์ เราไม่จำเป็นต้องฝืนยิ้มหรือรีบกลับมาเก่งในทันที วงคุยนี้ชวนทุกคนมาแบ่งปันเมนูโปรด เพลงที่ชอบ หรือนิสัยเล็กๆ ที่ช่วยให้เราผ่านวันที่ยากลำบากไปได้"
+            },
+            {
+                id: 6,
+                title: "จัดดอกไม้ริมหน้าต่าง: เรียนรู้ความงามจากความไม่สมบูรณ์แบบ",
+                category: "พักผ่อน",
+                date: "2027.01.24",
+                status: "เร็วๆ นี้",
+                time: "14:00 – 16:00 น.",
+                place: "Pakkai Room, อารีย์ ซอย 4",
+                image: "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=900&q=80",
+                aspect: "aspect-[4/3]",
+                excerpt: "เลือกกิ่งไม้และดอกไม้ตามฤดูกาลเพียงไม่กี่กิ่ง มาจัดลงแจกันใบโปรดสไตล์มินิมอล",
+                description: "เวิร์กชอปจัดดอกไม้แบบเรียบง่ายที่ไม่เน้นกฎเกณฑ์ตายตัว แต่เน้นการสังเกตจังหวะและรูปทรงธรรมชาติของดอกไม้แต่ละดอก เพื่อนำกลับไปวางไว้ที่มุมโต๊ะทำงานหรือริมหน้าต่างที่บ้าน"
+            }
+        ];
+
+        // 2. Render Events Grid
+        const eventsGrid = document.getElementById('events-grid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        function renderEvents(filter = 'all') {
+            eventsGrid.innerHTML = '';
+            const filtered = filter === 'all' 
+                ? eventsData 
+                : eventsData.filter(item => item.category === filter);
+
+            filtered.forEach((item, index) => {
+                const card = document.createElement('article');
+                card.className = 'group cursor-pointer flex flex-col reveal visible';
+                card.style.transitionDelay = `${index * 60}ms`;
+                card.onclick = () => openModal(item);
+
+                card.innerHTML = `
+                    <div class="img-zoom-container rounded-editorial bg-line/40 ${item.aspect} w-full mb-4">
+                        <img 
+                            src="${item.image}" 
+                            alt="${item.title}" 
+                            class="w-full h-full object-cover"
+                            onerror="this.src='https://placehold.co/800x600/EAE7E1/5C5852?text=Pakkai.+Event'"
+                        >
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] font-mono tracking-wider mb-2.5">
+                        <span class="px-2 py-0.5 border border-line bg-surface text-ink rounded-editorial">${item.category}</span>
+                        <span class="text-muted">${item.date}</span>
+                    </div>
+                    <h3 class="text-[16px] font-normal leading-[1.6] text-ink group-hover:text-accent transition-colors duration-300 mb-2">
+                        ${item.title}
+                    </h3>
+                    <p class="text-[13px] font-light leading-[1.75] text-muted line-clamp-2">
+                        ${item.excerpt}
+                    </p>
+                `;
+                eventsGrid.appendChild(card);
+            });
+        }
+
+        // Filter Button Logic
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-ink', 'text-paper', 'border-ink');
+                    b.classList.add('bg-surface', 'text-muted', 'border-line');
+                });
+                btn.classList.add('active', 'bg-ink', 'text-paper', 'border-ink');
+                btn.classList.remove('bg-surface', 'text-muted', 'border-line');
+                renderEvents(btn.dataset.filter);
+            });
+        });
+
+        // 3. Modal Logic
+        const modal = document.getElementById('event-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const closeBottomBtn = document.getElementById('modal-close-bottom');
+
+        function openModal(item) {
+            document.getElementById('modal-img').src = item.image;
+            document.getElementById('modal-img').alt = item.title;
+            document.getElementById('modal-category').textContent = item.category;
+            document.getElementById('modal-date').textContent = item.date;
+            document.getElementById('modal-status').textContent = item.status;
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-desc').textContent = item.description;
+            document.getElementById('modal-time').textContent = item.time;
+            document.getElementById('modal-place').textContent = item.place;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        closeBottomBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+        });
+
+        // 4. Interactive Message Board (มุมฝากใจ) with localStorage
+        const STORAGE_KEY = 'pakkai_notes_v1';
+        const defaultNotes = [
+            {
+                id: 1,
+                author: "คนนั่งริมหน้าต่าง",
+                mood: "อบอุ่นใจ",
+                text: "วันนี้ท้องฟ้าตอนเย็นสีสวยมากเลย เหนื่อยมาทั้งสัปดาห์ พอได้เงยหน้ามองฟ้าก็รู้สึกใจเบาขึ้นนิดนึงแล้ว",
+                date: "2026.12.24"
+            },
+            {
+                id: 2,
+                author: "แก้วกาแฟอุ่น",
+                mood: "สงบดี",
+                text: "ขอบคุณตัวเองที่ยังตื่นมาใช้ชีวิต และไม่ได้ใจร้ายกับตัวเองเหมือนเมื่อก่อนแล้วนะ",
+                date: "2026.12.23"
+            },
+            {
+                id: 3,
+                author: "ผู้ผ่านมา",
+                mood: "อยากพักผ่อน",
+                text: "ใครที่กำลังเหนื่อยอยู่ ขอให้คืนนี้หลับสบาย ฝันดี และไม่ต้องคิดเรื่องงานจนถึงพรุ่งนี้เช้านะครับ",
+                date: "2026.12.21"
+            }
+        ];
+
+        function loadNotes() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? JSON.parse(saved) : defaultNotes;
+            } catch (e) {
+                return defaultNotes;
+            }
+        }
+
+        function saveNotes(notes) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+            } catch (e) {
+                console.warn("Unable to save notes to localStorage.");
+            }
+        }
+
+        const notesBoard = document.getElementById('notes-board');
+        const noteCount = document.getElementById('note-count');
+
+        function renderNotes() {
+            const notes = loadNotes();
+            noteCount.textContent = notes.length;
+            notesBoard.innerHTML = '';
+
+            notes.forEach(note => {
+                const el = document.createElement('div');
+                el.className = 'p-6 bg-surface border border-line rounded-editorial flex flex-col justify-between min-h-[160px] transition-colors duration-300 hover:border-ink/30';
+                el.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between text-[11px] font-mono text-subtle">
+                            <span class="px-2 py-0.5 bg-paper border border-line rounded-editorial text-muted font-sans">${escapeHtml(note.mood)}</span>
+                            <span>${escapeHtml(note.date)}</span>
+                        </div>
+                        <p class="text-[14px] leading-[1.8] text-ink font-light whitespace-pre-wrap">${escapeHtml(note.text)}</p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-line/70 flex items-center justify-between text-[12px] text-muted font-light">
+                        <span>— ${escapeHtml(note.author || 'ไม่ประสงค์ออกนาม')}</span>
+                    </div>
+                `;
+                notesBoard.appendChild(el);
+            });
+        }
+
+        // Prevent XSS in user-submitted notes
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Handle Note Submission
+        const noteForm = document.getElementById('note-form');
+        const noteFeedback = document.getElementById('note-feedback');
+
+        noteForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const authorInput = document.getElementById('note-author');
+            const moodInput = document.getElementById('note-mood');
+            const textInput = document.getElementById('note-text');
+
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
+
+            const newNote = {
+                id: Date.now(),
+                author: authorInput.value.trim() || 'คนผ่านมา',
+                mood: moodInput.value,
+                text: text,
+                date: dateStr
+            };
+
+            const notes = loadNotes();
+            notes.unshift(newNote);
+            saveNotes(notes);
+            renderNotes();
+
+            noteForm.reset();
+            noteFeedback.classList.remove('opacity-0');
+            setTimeout(() => {
+                noteFeedback.classList.add('opacity-0');
+            }, 3500);
+        });
+
+        // Reset Notes Button
+        document.getElementById('clear-notes-btn').addEventListener('click', () => {
+            saveNotes(defaultNotes);
+            renderNotes();
+        });
+
+        // 5. Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 6. Gentle Scroll Reveal Observer
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -40px 0px'
+        };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderEvents();
+            renderNotes();
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
